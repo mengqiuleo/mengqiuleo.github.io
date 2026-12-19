@@ -1,4 +1,4 @@
-const map = {
+const map: Record<string, string> = {
   1: '!',
   2: '@',
   3: '#',
@@ -11,11 +11,10 @@ const map = {
   0: ')',
 }
 
-const reverseMap = {}
+const reverseMap: Record<string, string> = {}
 
 Object.keys(map).forEach((n) => {
-  const v = map[n]
-  reverseMap[v] = n
+  reverseMap[map[n]] = n
 })
 
 function getHost() {
@@ -28,16 +27,18 @@ function getHost() {
   return hostname
 }
 
-export const en = (token, host = getHost()) => {
-  const m = token.split('').map(s => map[s] || s).join('')
+export const en = (token: string, host = getHost()): string => {
+  const m = token.split('').map((s) => map[s] || s).join('')
   const b = window.btoa(host)
   return m + b
 }
 
-export const de = (mix) => {
+export const de = (mix: string): string => {
   const b = window.btoa(getHost())
   return mix
     .split(b)[0]
     .split('')
-    .map(s => reverseMap[s] || s).join('')
+    .map((s) => reverseMap[s] || s).join('')
 }
+
+window.encrypt = en

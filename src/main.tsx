@@ -1,24 +1,20 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import { Provider } from 'react-redux'
-import { HashRouter } from 'react-router-dom'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
 
-import App from './App.tsx'
-import Layout from './components/Layout'
+// 自托管英文字体（OFL，经 @fontsource 打包进产物，运行时无外部请求）
+// DESIGN.md §3.1 定稿：Schoolbell 英文标题 / Caveat 日期小注 / JetBrains Mono 代码
+import '@fontsource/schoolbell/400.css';
+import '@fontsource/caveat/400.css';
+import '@fontsource/caveat/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/700.css';
 
-import { store } from './store/store'
+import './styles/main.css';
+import './styles/prose.css';
+import App from './App';
 
-import './styles/global.css'
-import './styles/markdown.css'
-
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <Provider store={store}>
-    <React.StrictMode>
-      <HashRouter>
-        <Layout>
-          <App />
-        </Layout>
-      </HashRouter>
-    </React.StrictMode>
-  </Provider>
-)
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

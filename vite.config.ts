@@ -1,16 +1,8 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import svgr from "vite-plugin-svgr"
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
-// https://vitejs.dev/config/
+// DESIGN.md §11.1：Vite + React + TS + Tailwind v4（不用 Next.js）
 export default defineConfig({
-  plugins: [
-    react(),
-    svgr({
-			svgrOptions: {
-				icon: true,
-			},
-			include: "**/*.svg?react",//'?react'为标识，有效区分svg是否需要转换成组件
-		}),
-  ],
-})
+  plugins: [react(), tailwindcss()],
+});

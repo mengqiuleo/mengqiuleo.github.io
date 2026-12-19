@@ -12,10 +12,8 @@ jobs:
 
       - name: Install and Build 🔧
         run: |
-          yarn
-          yarn build
-        env:
-          NODE_OPTIONS: '--max_old_space_size=4096'
+          npm ci
+          npm run build
 
       - name: Deploy 🚀
         uses: JamesIves/github-pages-deploy-action@4.1.3

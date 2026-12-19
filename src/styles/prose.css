@@ -1,0 +1,397 @@
+/* ============================================================
+   .md — 文章正文排版（DESIGN.md §9.2 映射表的 CSS 部分）
+
+   渲染方案是 unified → innerHTML（见 components/markdown/MarkdownRenderer.tsx），
+   所以元素级样式（标题/引用/图片/代码块…）也全用 CSS 选择器表达，
+   不再经过 React 组件映射。装饰性属性由 rehype-headings 写进 data-*。
+   ============================================================ */
+
+.md > :first-child {
+  margin-top: 0;
+}
+
+/* ---------------- 标题（§9.2） ----------------
+   h2/h3：正文体系字体（用户定稿：段落标题不用手写体，只有文章大 title 用）；
+   旋转/锚点由 rehype-headings 写内联 style；
+   以 !/！ 结尾的重点标题（data-marked）加蜡笔下划线。 */
+.md h2,
+.md h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  color: var(--color-ink);
+  scroll-margin-top: 6rem;
+}
+.md h2 {
+  margin: 3rem 0 1rem;
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+.md h3 {
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.15rem;
+  line-height: 1.4;
+}
+@media (min-width: 768px) {
+  .md h2 { font-size: 1.75rem; }
+  .md h3 { font-size: 1.35rem; }
+}
+/* 蜡笔下划线：渐变模拟手绘粗细不均（§9.2 重点标题） */
+.md h2[data-marked='true'],
+.md h3[data-marked='true'] {
+  padding-bottom: 10px;
+  background-image: linear-gradient(
+    to top,
+    transparent 0%,
+    color-mix(in srgb, var(--color-crayon) 85%, transparent) 6%,
+    color-mix(in srgb, var(--color-crayon) 85%, transparent) 60%,
+    color-mix(in srgb, var(--color-crayon) 40%, transparent) 82%,
+    transparent 96%
+  );
+  background-size: min(18rem, 100%) 7px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+
+/* ---------------- 段落 / 链接 / 强调 ---------------- */
+.md p {
+  margin: 1rem 0;
+  max-width: 72ch;
+  line-height: 1.9;
+  color: var(--color-ink);
+}
+.md a {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--color-pencil) 60%, transparent);
+  text-underline-offset: 4px;
+}
+.md a:hover {
+  text-decoration-color: var(--color-ink);
+}
+.md strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.md em {
+  font-style: italic;
+}
+/* ==重点== → <em marked>（remark-crayon-mark）：灰蜡笔高亮（§9.2） */
+.md em[marked='true'] {
+  font-style: normal;
+  background-image: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-crayon) 55%, transparent) 0 38%,
+    transparent 38%
+  );
+  padding: 0 2px;
+}
+/* ~~删除~~ → 蜡笔涂抹删除线（§9.3） */
+.md del {
+  text-decoration: none;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 42%,
+    color-mix(in srgb, var(--color-ink) 70%, transparent) 44%,
+    transparent 46%,
+    color-mix(in srgb, var(--color-ink) 55%, transparent) 48%,
+    transparent 50%
+  );
+}
+
+/* ---------------- blockquote：边注（§9.2）
+   左侧一根蜡笔竖笔触，用渐变模拟手绘的粗细不均。 */
+.md blockquote {
+  position: relative;
+  margin: 1.5rem 0;
+  max-width: 72ch;
+  padding-left: 2.25rem;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--color-ink-mid);
+}
+.md blockquote::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--color-crayon) 75%, transparent) 6%,
+    color-mix(in srgb, var(--color-crayon) 75%, transparent) 94%,
+    transparent 100%
+  );
+  border-radius: 4px;
+}
+
+/* ---------------- 列表（§9.2） ----------------
+   li 前的铅笔短横，奇偶项角度不同避免排队。 */
+.md ul {
+  margin: 1rem 0;
+  list-style: none;
+  padding: 0;
+}
+.md ul > li {
+  position: relative;
+  padding-left: 1.15rem;
+}
+.md ul > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 11px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: var(--color-pencil);
+  transform: rotate(-2.5deg);
+}
+.md ul > li:nth-child(even)::before {
+  transform: rotate(1.5deg) translateY(-1px);
+}
+.md ol {
+  margin: 1rem 0;
+  padding-left: 1.5rem;
+  list-style: decimal;
+  color: var(--color-ink);
+}
+.md ol > li {
+  line-height: 1.85;
+  padding-left: 0.25rem;
+}
+.md ul > li,
+.md li p {
+  line-height: 1.85;
+  color: var(--color-ink);
+}
+
+/* 任务列表（GFM checkbox）：铅笔灰小方块 */
+.md li input[type='checkbox'] {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border: 1.4px solid var(--color-pencil);
+  border-radius: 2px;
+}
+.md li input[type='checkbox']:checked {
+  background-color: var(--color-crayon);
+  box-shadow: inset 0 0 0 2px var(--color-paper);
+}
+
+/* ---------------- 行内代码 / 代码块 ---------------- */
+.md :not(pre) > code {
+  background-color: rgba(238, 238, 239, 0.9);
+  font-family: var(--font-code);
+  font-size: 0.88em;
+  padding: 1px 6px;
+  border-radius: 2px;
+  color: var(--color-ink);
+}
+.md pre code {
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+}
+
+/* 代码块（§9.4）：外层 .md-pre-wrap 承担底色/圆角/微旋转，
+   内层 pre 只负责横向滚动——这样 copy 按钮固定在 wrap 右上角，
+   不会跟着长代码横向滚走。语言小标 + 复制按钮在 wrap 的头部行。 */
+.md-pre-wrap {
+  position: relative;
+  margin: 1.75rem 0;
+  padding: 0.75rem 1.25rem 1rem;
+  background-color: color-mix(in srgb, var(--color-soft-gray) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-crease) 60%, transparent);
+  border-radius: 2px;
+  transform: rotate(var(--rot, 0deg));
+  transform-origin: left center;
+}
+.md-pre-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 0.4rem;
+}
+.md-pre-lang {
+  font-family: var(--font-note);
+  font-size: 15px;
+  line-height: 1;
+  color: var(--color-pencil);
+}
+.md .code-tools {
+  font-family: var(--font-note);
+  font-size: 15px;
+  line-height: 1;
+  color: var(--color-pencil);
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 2px 4px;
+}
+.md .code-tools:hover { color: var(--color-ink); }
+.md pre {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  overflow-x: auto;
+}
+.md pre code {
+  font-family: var(--font-code);
+  font-size: 13px;
+  line-height: 1.7;
+}
+@media (min-width: 768px) {
+  .md pre code { font-size: 14px; }
+}
+
+/* ---------------- 图片（§9.5）：贴纸式 ----------------
+   白边 + 1px crease 铅笔框 + 按 src hash 微旋转；
+   MarkdownRenderer 后处理把带 alt 的独立图片包成 figure，alt 落为手写 caption。 */
+.md img {
+  display: block;
+  margin: 2rem auto;
+  max-width: 100%;
+  padding: 10px;
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-crease);
+  box-shadow: 0 2px 4px rgba(36, 36, 36, 0.06);
+  transform: rotate(var(--rot, 0deg));
+}
+.md figure {
+  margin: 2rem auto;
+  max-width: fit-content;
+  text-align: center;
+}
+.md figure img {
+  margin: 0;
+}
+.md figcaption {
+  margin-top: 8px;
+  font-family: var(--font-hand);
+  font-size: 0.875rem;
+  color: var(--color-pencil);
+}
+
+/* ---------------- 分隔线：铅笔线 ---------------- */
+.md hr {
+  border: none;
+  height: 2px;
+  margin: 2.5rem 0;
+  background-image: linear-gradient(
+    to right,
+    transparent 2%,
+    var(--color-crease) 6%,
+    var(--color-crease) 94%,
+    transparent 98%
+  );
+}
+
+/* ---------------- 表格（§9.2：简笔线表） ---------------- */
+.md table {
+  display: block;
+  width: 100%;
+  margin: 1.5rem 0;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+.md th {
+  text-align: left;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-bottom: 1.2px solid var(--color-crease);
+}
+.md td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-soft-gray);
+}
+.md tr:last-child td {
+  border-bottom: none;
+}
+
+/* ============================================================
+   hljs 彩色主题（用户定稿 2026-12-19：代码要高亮彩色，沿用旧站
+   global.css 里 highlight.js Default 主题的调色板）
+     hljs1 #444444 基础文本      hljs2 #697070 注释
+     hljs3 #7d7d7d 标点/标签     hljs4 #7c160d 字符串/数字/标题
+     hljs5 #ab5656 操作符/变量    hljs6 #71975c 字面量
+     hljs7 #48711e built_in/meta  hljs9 #4d8fb2 meta 字符串
+   ============================================================ */
+.hljs {
+  color: #444444;
+}
+.hljs-comment {
+  color: #697070;
+  font-style: italic;
+}
+.hljs-punctuation,
+.hljs-tag {
+  color: #7d7d7d;
+}
+.hljs-tag .hljs-attr,
+.hljs-tag .hljs-name {
+  color: #444444;
+}
+.hljs-attribute,
+.hljs-doctag,
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-name,
+.hljs-selector-tag {
+  font-weight: 500;
+}
+.hljs-deletion,
+.hljs-number,
+.hljs-quote,
+.hljs-selector-class,
+.hljs-selector-id,
+.hljs-string,
+.hljs-template-tag,
+.hljs-type {
+  color: #7c160d;
+}
+.hljs-section,
+.hljs-title,
+.hljs-title.function_ {
+  color: #7c160d;
+  font-weight: 500;
+}
+.hljs-link,
+.hljs-operator,
+.hljs-regexp,
+.hljs-selector-attr,
+.hljs-selector-pseudo,
+.hljs-symbol,
+.hljs-template-variable,
+.hljs-variable {
+  color: #ab5656;
+}
+.hljs-literal {
+  color: #71975c;
+}
+.hljs-addition,
+.hljs-built_in,
+.hljs-bullet,
+.hljs-code {
+  color: #48711e;
+}
+.hljs-meta {
+  color: #48711e;
+}
+.hljs-meta .hljs-string {
+  color: #4d8fb2;
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: 600;
+}
