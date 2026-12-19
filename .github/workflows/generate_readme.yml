@@ -27,7 +27,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
-          python-version: 3.8
+          python-version: '3.11' # 原 3.8：Ubuntu 26.04 runner 已不提供，升到 3.11（main.py 与依赖均兼容）
           cache: pip
           cache-dependency-path: "requirements.txt"
 
