@@ -3,6 +3,14 @@ on:
   push:
     branches:
       - main
+
+# 用 Actions 内置的 GITHUB_TOKEN 部署本仓库 gh-pages——
+# 永不过期，不用维护 PAT（原来的 DEPLOY_SECRET 是个人 token，过期会导致
+# push 阶段 401 "Invalid username or token"）。
+# GITHUB_TOKEN 需要显式授予 contents 写权限。
+permissions:
+  contents: write
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -20,4 +28,4 @@ jobs:
         with:
           branch: gh-pages # The branch the action should deploy to.
           folder: ./dist # The folder the action should deploy.
-          token: ${{ secrets.DEPLOY_SECRET }}
+          token: ${{ secrets.GITHUB_TOKEN }}
